@@ -25,12 +25,27 @@
   <main id="board">
     <!-- 구불구불한 길: 굵은 선(테두리) 위에 배경색 선을 겹쳐 위아래 두 줄 테두리를 만들고, 그 위에 단어를 곡선을 따라 씁니다 -->
     <svg id="track" xmlns="http://www.w3.org/2000/svg">
-      <defs><path id="route" /></defs>
+      <defs>
+        <path id="route" />
+        <!-- 완주 효과용: 빛 띠(흰 부분만 보임)와, 위아래 테두리 선만 남기는 모양 -->
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10" /></filter>
+        <mask id="sweep-mask" maskUnits="userSpaceOnUse" x="-10000" y="-10000" width="20000" height="20000">
+          <use id="sweep-band" href="#route" filter="url(#soft)" />
+        </mask>
+        <mask id="edge-mask" maskUnits="userSpaceOnUse" x="-10000" y="-10000" width="20000" height="20000">
+          <use id="edge-mask-outer" href="#route" />
+          <use id="edge-mask-inner" href="#route" />
+        </mask>
+      </defs>
       <use id="edge-outer" href="#route" />
       <use id="edge-inner" href="#route" />
       <!-- 단어마다 <text><textPath> 하나씩, 위치(startOffset)는 game.js 가 정함 -->
       <g id="road-text"></g>
-      <text id="goal" text-anchor="middle">🏁</text>
+      <!-- 완주하면 주황 테두리 선과 글자 위로만 빛이 훑고 지나감 (길 안쪽 바탕은 그대로) -->
+      <g id="shine" mask="url(#sweep-mask)">
+        <use id="shine-edge" href="#route" mask="url(#edge-mask)" />
+        <use id="shine-text" href="#road-text" />
+      </g>
     </svg>
     <div id="horse" class="horse">
       <!-- 직접 그린 말 3프레임(assets/horse1~3.png)을 번갈아 보여 줍니다 -->

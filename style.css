@@ -42,6 +42,21 @@ body {
 #edge-outer { stroke: var(--road); }
 #edge-inner { stroke: var(--bg); }
 
+/* 완주 효과: 주황 테두리 선과 글자 위로만 빛이 훑고 지나감 */
+#shine {
+  opacity: 0;
+  pointer-events: none;
+  /* 주황색을 밝은 흰빛으로 바꾸고 은은하게 번지게 */
+  filter: brightness(0) invert(1) drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #fff3b0);
+}
+#shine-edge { fill: none; stroke: #fff; }
+#sweep-band,
+#edge-mask-outer,
+#edge-mask-inner { fill: none; }
+#sweep-band { stroke: #fff; stroke-linecap: round; }
+#edge-mask-outer { stroke: #fff; }
+#edge-mask-inner { stroke: #000; }
+
 #road-text {
   font-family: "yoon-a-meolijeongche", "Black Han Sans", "Apple SD Gothic Neo", sans-serif;
   font-weight: 500;   /* Adobe 키트에 들어 있는 머리정체 굵기(500). 700으로 바꾸면 브라우저가 가짜 굵게 처리 */
@@ -49,7 +64,6 @@ body {
   white-space: pre;
 }
 
-#goal { font-size: 36px; }
 
 /* ---------- 말 ---------- */
 .horse {
