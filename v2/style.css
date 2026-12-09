@@ -1,0 +1,56 @@
+/* 끝말 경주 V2 — 정적 시안. 색은 디자인 시안에서 그대로 뽑은 값 */
+:root {
+  --orange: #ff3710;     /* 활성 노드, 깃발 */
+  --ink: #000;           /* 활성 테두리·연결선·글자 */
+  --khaki: #b4ce81;      /* 비활성 노드 */
+  --olive: #7c9a39;      /* 비활성 테두리·연결선 */
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: #b4ce81 url("../assets/grass.png") center / cover no-repeat;
+}
+
+#stage {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* ---------- 연결선 ---------- */
+.link {
+  stroke: var(--olive);
+  stroke-width: 3;
+}
+.link.on { stroke: var(--ink); }
+
+/* ---------- 노드 ---------- */
+.node circle {
+  fill: var(--khaki);
+  stroke: var(--olive);
+  stroke-width: 3;
+}
+.node text {
+  font-family: "yoon-a-meolijeongche", "Black Han Sans", "Apple SD Gothic Neo", sans-serif;
+  font-weight: 500;
+  font-size: 42px;
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+  visibility: hidden;     /* 비활성 노드에는 글자가 보이지 않음 */
+}
+.node.on circle {
+  fill: var(--orange);
+  stroke: var(--ink);
+}
+.node.on text { visibility: visible; }
+
+/* ---------- 깃발 ---------- */
+#flag { fill: var(--orange); }

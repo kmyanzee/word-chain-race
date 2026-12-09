@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>끝말 경주 V2 — 정적 시안</title>
+  <!-- V1(../index.html)과 같은 글꼴: Adobe Fonts YoonA 머리정체, 못 불러오면 Black Han Sans -->
+  <script>
+    (function(d) {
+      var config = {
+        kitId: 'jwg3top',
+        scriptTimeout: 3000,
+        async: true
+      },
+      h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";},config.scriptTimeout),tk=d.createElement("script"),f=false,s=d.getElementsByTagName("script")[0],a;h.className+=" wf-loading";tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!="complete"&&a!="loaded")return;f=true;clearTimeout(t);try{Typekit.load(config)}catch(e){}};s.parentNode.insertBefore(tk,s)
+    })(document);
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!--
+    화면 전체가 하나의 SVG 입니다. viewBox(2000×1091)는 디자인 시안 크기 그대로이고,
+    preserveAspectRatio="xMidYMid meet" 이라서 창 크기가 바뀌어도 트랙 모양·비율이 그대로 유지된 채
+    화면 가운데에 맞춰 커지고 작아집니다. 잔디 배경은 body 에 깔려 화면 전체를 덮습니다.
+  -->
+  <svg id="stage" viewBox="0 0 2000 1091" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <!-- 연결선: tracks/*.js 의 links 로 그림. 양 끝 노드가 켜지면 같이 켜짐 -->
+    <g id="links"></g>
+    <!-- 노드: tracks/*.js 의 nodes 로 그림. <g class="node"> 안에 원과 단어, 켜지면 class "on" -->
+    <g id="nodes"></g>
+    <!-- 도착 깃발 -->
+    <g id="flag">
+      <rect x="1712" y="92" width="4" height="168" />
+      <circle cx="1714" cy="92" r="7.5" />
+      <polygon points="1715,103 1790,125 1715,146" />
+    </g>
+    <!-- 말: V1 과 같은 3프레임 그림(../assets/horse1~3.png)을 같은 간격으로 바꿔 보여 줌 -->
+    <image id="horse" width="286" height="196" />
+  </svg>
+
+  <script src="tracks/horseshoe.js"></script>  <!-- 트랙 모양 데이터 -->
+  <script src="track.js"></script>             <!-- 트랙 그리기 -->
+  <script src="mockup.js"></script>
+</body>
+</html>
