@@ -9,6 +9,7 @@ window.TRACKS = window.TRACKS || {};
 
 window.TRACKS.horseshoe = {
   name: '말발굽',
+  title: 'HORSESHOE COURSE',
   viewBox: { width: 2000, height: 1091 }, // 이 크기 그대로 화면에 같은 비율로 확대·축소됨
   nodeRadius: 58.5,                        // 모든 노드 같은 크기 (원 테두리 선 가운데까지)
 
@@ -25,6 +26,13 @@ window.TRACKS.horseshoe = {
     { id: 'n9',  x: 1431, y: 116 },
     { id: 'n10', x: 1591, y: 235 }, // 도착: 오른쪽 위 (깃발 앞)
   ],
+
+  // 말이 첫 단어 전에 기다리는 곳과, 마지막 노드를 지나 멈추는 곳 (말 몸통 가운데 좌표)
+  start:  { x: 215,  y: 235 },  // 첫 노드 왼쪽
+  finish: { x: 1785, y: 215 },  // 마지막 노드 오른쪽, 깃발 앞 (꼬리가 마지막 노드를 덮지 않게)
+
+  // 도착 깃발: 깃대 꼭대기 동그라미 중심, dir 1 = 깃발이 오른쪽을 향함 (전에 index.html 에 직접 그리던 것과 같은 자리·모양)
+  flag: { x: 1714, y: 92, dir: 1 },
 
   // 연결: [출발 노드 id, 도착 노드 id]. 노드 순서와 따로 관리.
   links: [

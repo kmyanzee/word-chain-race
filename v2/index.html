@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>끝말 경주 V2 — 정적 시안</title>
+  <title>끝말 경주 V2</title>
   <!-- V1(../index.html)과 같은 글꼴: Adobe Fonts YoonA 머리정체, 못 불러오면 Black Han Sans -->
   <script>
     (function(d) {
@@ -24,25 +24,65 @@
   <!--
     화면 전체가 하나의 SVG 입니다. viewBox(2000×1091)는 디자인 시안 크기 그대로이고,
     preserveAspectRatio="xMidYMid meet" 이라서 창 크기가 바뀌어도 트랙 모양·비율이 그대로 유지된 채
-    화면 가운데에 맞춰 커지고 작아집니다. 잔디 배경은 body 에 깔려 화면 전체를 덮습니다.
+    입력창 위 남는 공간 가운데에 맞춰 커지고 작아집니다. 잔디 배경은 body 에 깔려 화면 전체를 덮습니다.
   -->
   <svg id="stage" viewBox="0 0 2000 1091" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
     <!-- 연결선: tracks/*.js 의 links 로 그림. 양 끝 노드가 켜지면 같이 켜짐 -->
     <g id="links"></g>
     <!-- 노드: tracks/*.js 의 nodes 로 그림. <g class="node"> 안에 원과 단어, 켜지면 class "on" -->
     <g id="nodes"></g>
-    <!-- 도착 깃발 -->
-    <g id="flag">
-      <rect x="1712" y="92" width="4" height="168" />
-      <circle cx="1714" cy="92" r="7.5" />
-      <polygon points="1715,103 1790,125 1715,146" />
-    </g>
-    <!-- 말: V1 과 같은 3프레임 그림(../assets/horse1~3.png)을 같은 간격으로 바꿔 보여 줌 -->
-    <image id="horse" width="286" height="196" />
+    <!-- 도착 깃발: 자리·방향은 트랙마다 달라서 tracks/*.js 의 flag 로 그림 (track.js) -->
+    <g id="flag"></g>
+    <!-- 말: V1 과 같은 3프레임 그림(../assets/horse1~3.png). 위치·방향은 바깥 g, 그림 바꾸기는 안쪽 image (horse.js) -->
+    <g id="horse"><image id="horse-img" /></g>
   </svg>
 
-  <script src="tracks/horseshoe.js"></script>  <!-- 트랙 모양 데이터 -->
+  <!-- 단어 입력 (V1 과 같은 구성: 안내 문구 · 입력창 · 판정 메시지) -->
+  <footer id="controls">
+    <div id="hint"></div>
+    <form id="word-form" autocomplete="off">
+      <input id="word-input" type="text" placeholder="단어 입력 후 Enter" maxlength="12" autofocus />
+      <button type="submit">잇기</button>
+    </form>
+    <div id="message" role="status"></div>
+  </footer>
+
+  <!-- 코스 선택 화면: 카드는 game.js 가 tracks/*.js 데이터로 만듦 -->
+  <div id="select" hidden>
+    <div class="select-box">
+      <h1>끝말 경주</h1>
+      <p class="select-sub">달릴 코스를 고르세요</p>
+      <div id="cards" role="radiogroup" aria-label="코스 선택"></div>
+      <button id="start" type="button">시작하기</button>
+    </div>
+  </div>
+
+  <!-- 게임 끝 화면 (완주 / 실패) -->
+  <div id="overlay" hidden>
+    <div class="panel">
+      <h2 id="overlay-title">게임 실패</h2>
+      <p id="overlay-text"></p>
+      <div class="actions">
+        <button id="retry" type="button">다시하기</button>
+        <button id="home" type="button">처음으로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 임시: 상태 확인용 버튼 (테스트용). 다 확인하면 이 블록과 game.js 의 '임시' 구역을 지우면 됨 -->
+  <div id="test-panel">
+    <button type="button" data-state="start">시작</button>
+    <button type="button" data-state="progress">진행</button>
+    <button type="button" data-state="finish">완주</button>
+    <button type="button" data-act="add">＋ 단어 하나</button>
+    <span class="count"></span>
+  </div>
+
+  <script src="../rules.js"></script>          <!-- 끝말잇기 판정 (V1 과 같은 파일) -->
+  <script src="tracks/horseshoe.js"></script>  <!-- 트랙 모양 데이터: 말발굽 코스 -->
+  <script src="tracks/profile.js"></script>    <!-- 트랙 모양 데이터: 말 옆모습 코스 -->
   <script src="track.js"></script>             <!-- 트랙 그리기 -->
-  <script src="mockup.js"></script>
+  <script src="horse.js"></script>             <!-- 말: 스톱모션 + 연결선 따라 이동 -->
+  <script src="game.js"></script>
 </body>
 </html>

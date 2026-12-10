@@ -4,6 +4,8 @@
   --ink: #000;           /* 활성 테두리·연결선·글자 */
   --khaki: #b4ce81;      /* 비활성 노드 */
   --olive: #7c9a39;      /* 비활성 테두리·연결선 */
+  --link-delay: 0.2s;    /* 새 노드가 켜지고 검은 선이 채워지기 시작할 때까지 */
+  --link-fill: 0.6s;     /* 검은 선이 앞 노드에서 새 노드까지 채워지는 시간 */
 }
 
 * { box-sizing: border-box; }
@@ -12,16 +14,20 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 
 body {
+  display: flex;
+  flex-direction: column;
   background: #b4ce81 url("../assets/grass.png") center / cover no-repeat;
 }
 
 #stage {
   display: block;
-  width: 100vw;
-  height: 100vh;
+  flex: 1;          /* 입력창을 뺀 나머지 높이를 모두 씀 */
+  min-height: 0;
+  width: 100%;
 }
 
 /* ---------- 연결선 ---------- */
@@ -29,7 +35,18 @@ body {
   stroke: var(--olive);
   stroke-width: 3;
 }
-.link.on { stroke: var(--ink); }
+/* 검은 선: 꺼져 있을 때는 길이만큼 밀어 둬서 안 보이고, 켜지면 앞 노드 쪽부터 새 노드 쪽으로 채워짐 */
+.link-ink {
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-dashoffset: calc(var(--len) * 1px);
+}
+.link-ink.on {
+  stroke-dashoffset: 0;
+  /* 새 노드가 먼저 켜진 뒤(LINK_DELAY) 선이 채워짐(LINK_FILL) */
+  transition: stroke-dashoffset var(--link-fill, 0.6s) ease-in-out var(--link-delay, 0.2s);
+}
+#links.instant .link-ink { transition: none; }
 
 /* ---------- 노드 ---------- */
 .node circle {
@@ -43,7 +60,7 @@ body {
   font-size: 42px;
   fill: var(--ink);
   text-anchor: middle;
-  dominant-baseline: central;
+  dominant-baseline: alphabetic;   /* 가운데 맞춤은 track.js 가 실제 글자 모양을 재서 함 */
   visibility: hidden;     /* 비활성 노드에는 글자가 보이지 않음 */
 }
 .node.on circle {
@@ -54,3 +71,252 @@ body {
 
 /* ---------- 깃발 ---------- */
 #flag { fill: var(--orange); }
+
+/* ---------- 입력 영역 (V1 과 같은 구성, V2 색) ---------- */
+#controls {
+  padding: 0 16px 16px;
+  text-align: center;
+}
+
+#hint { font-size: 16px; margin-bottom: 8px; color: var(--ink); }
+#hint b { color: var(--orange); font-size: 22px; }
+
+#word-form {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+#word-input {
+  font-size: 20px;
+  padding: 10px 14px;
+  width: min(360px, 70vw);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  outline: none;
+}
+
+#word-form button {
+  font-size: 18px;
+  font-weight: 700;
+  padding: 0 20px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--orange);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+#word-form button:disabled,
+#word-input:disabled { opacity: 0.5; cursor: default; }
+
+#message {
+  min-height: 1.4em;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--orange);
+}
+
+#word-input.shake { animation: shake 0.3s; }
+
+@keyframes shake {
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
+}
+
+/* ---------- 게임 끝 화면 (완주 / 실패) ---------- */
+#overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.25);
+  animation: fade-in 0.25s ease-out both;
+}
+#overlay[hidden] { display: none; }
+
+#overlay .panel {
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  padding: 28px 40px 32px;
+  text-align: center;
+  min-width: min(360px, 86vw);
+  animation: panel-in 0.25s ease-out both;
+}
+
+#overlay h2 {
+  margin: 0 0 8px;
+  font-family: "yoon-a-meolijeongche", "Black Han Sans", sans-serif;
+  font-weight: 500;
+  font-size: 48px;
+  color: var(--ink);
+}
+#overlay.win h2 { color: var(--orange); }
+
+#overlay p { margin: 0 0 20px; font-size: 16px; }
+
+#overlay .actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+#overlay button {
+  font-size: 18px;
+  font-weight: 700;
+  padding: 10px 24px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+#overlay #retry { background: var(--orange); }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes panel-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+
+/* ---------- 코스 선택 화면 ---------- */
+#select {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #b4ce81 url("../assets/grass.png") center / cover no-repeat;  /* 게임 화면과 같은 잔디 */
+  animation: fade-in 0.25s ease-out both;
+}
+#select[hidden] { display: none; }
+/* 선택 화면이 떠 있는 동안에는 테스트 버튼을 숨김 */
+body:has(#select:not([hidden])) #test-panel { display: none; }
+
+.select-box {
+  width: min(1100px, 100%);
+  text-align: center;
+}
+#select h1 {
+  margin: 0;
+  font-family: "yoon-a-meolijeongche", "Black Han Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(44px, 7vw, 80px);
+  line-height: 1.1;
+  color: var(--ink);
+}
+.select-sub {
+  margin: 6px 0 clamp(16px, 3vh, 32px);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+#cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: clamp(14px, 2.5vw, 32px);
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  font: inherit;
+  color: var(--ink);
+  text-align: center;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+.card:hover { transform: translateY(-3px); }
+.card:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
+/* 미리보기: 트랙 데이터로 그린 완주 모습 (잔디 위 주황 노드·검은 선·깃발) */
+.card .preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2000 / 1091;
+  background: #b4ce81 url("../assets/grass.png") center / cover;
+  border-bottom: 3px solid var(--ink);
+}
+.preview-link { stroke: var(--ink); stroke-width: 8; }
+.preview-node { fill: var(--orange); stroke: var(--ink); stroke-width: 8; }
+.preview-flag { fill: var(--orange); }
+.card-title {
+  padding: 12px 12px 0;
+  font-family: "yoon-a-meolijeongche", "Black Han Sans", sans-serif;
+  font-weight: 500;
+  font-size: clamp(22px, 2.6vw, 30px);
+  letter-spacing: 0.02em;
+}
+.card-name {
+  padding: 2px 12px 14px;
+  font-size: 16px;
+  font-weight: 700;
+}
+/* 고른 카드: 주황 바탕 + 두꺼운 테두리 + 체크 표시, 안 고른 카드는 조금 흐리게 */
+#cards:has(.selected) .card:not(.selected) { opacity: 0.6; }
+.card.selected {
+  background: var(--orange);
+  box-shadow: 0 0 0 4px var(--ink);
+  transform: translateY(-4px);
+}
+.card.selected::after {
+  content: "✓";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 900;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+#start {
+  margin-top: clamp(18px, 3.5vh, 36px);
+  font-size: 22px;
+  font-weight: 700;
+  padding: 12px 48px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--orange);
+  color: var(--ink);
+  cursor: pointer;
+}
+#start:hover { transform: translateY(-2px); }
+
+/* ---------- 임시: 상태 확인용 버튼 (테스트용) ---------- */
+#test-panel {
+  position: fixed;
+  top: 12px;             /* 위 가운데: 깃발·노드·입력창을 가리지 않게 */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px;
+  border: 2px dashed #555;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.9);
+  font: 14px "Apple SD Gothic Neo", sans-serif;
+}
+#test-panel button {
+  font: inherit;
+  padding: 6px 12px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+#test-panel button.on { background: #333; color: #fff; }
+#test-panel button:disabled { opacity: 0.4; cursor: default; }
+#test-panel .count { padding: 0 6px; color: #333; }

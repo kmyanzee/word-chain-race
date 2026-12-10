@@ -28,31 +28,7 @@ const message = document.getElementById('message');
 
 const words = [];
 
-// ---------- 한글 처리 ----------
-const HANGUL_START = 0xac00;
-const isHangulWord = (w) => /^[가-힣]+$/.test(w);
-
-function decompose(ch) {
-  const code = ch.charCodeAt(0) - HANGUL_START;
-  return { cho: Math.floor(code / 588), jung: Math.floor((code % 588) / 28), jong: code % 28 };
-}
-function compose({ cho, jung, jong }) {
-  return String.fromCharCode(HANGUL_START + cho * 588 + jung * 28 + jong);
-}
-
-// 두음법칙: 녀→여, 력→역, 라→나 등
-function dueum(ch) {
-  const d = decompose(ch);
-  const iyVowels = [2, 6, 7, 12, 17, 20]; // ㅑ ㅕ ㅖ ㅛ ㅠ ㅣ
-  if (d.cho === 5) return compose({ ...d, cho: iyVowels.includes(d.jung) ? 11 : 2 }); // ㄹ
-  if (d.cho === 2 && iyVowels.includes(d.jung)) return compose({ ...d, cho: 11 });     // ㄴ
-  return null;
-}
-
-function allowedStarts(lastChar) {
-  const alt = dueum(lastChar);
-  return alt ? [lastChar, alt] : [lastChar];
-}
+// ---------- 한글 처리 · 단어 판정: rules.js (V2 와 함께 씀) ----------
 
 // ---------- 실루엣 경로 만들기 ----------
 // assets/route-shape.png 에 그린 말 머리 선을 따라가는 길.
@@ -530,15 +506,11 @@ function addWord(raw) {
   if (finished) return;
   const word = raw.trim();
   if (!word) return;
-  if (!isHangulWord(word)) return reject('한글 단어만 입력할 수 있어요.');
-  if (word.length < 2) return reject('두 글자 이상 입력해 주세요.');
-  if (words.includes(word)) return reject(`'${word}'는 이미 사용한 단어예요.`);
+  const shapeError = checkWordShape(word, words);
+  if (shapeError) return reject(shapeError);
   if (roadLength() >= routeLen) return reject('길이 이미 결승점까지 이어졌어요!');
-
-  const starts = allowedStarts(words[words.length - 1].slice(-1));
-  if (!starts.includes(word[0])) {
-    return reject(`'${starts.join("' 또는 '")}'(으)로 시작해야 해요.`);
-  }
+  const chainError = checkWordChain(word, words[words.length - 1]);
+  if (chainError) return reject(chainError);
 
   layWord(word);
   started = true;
